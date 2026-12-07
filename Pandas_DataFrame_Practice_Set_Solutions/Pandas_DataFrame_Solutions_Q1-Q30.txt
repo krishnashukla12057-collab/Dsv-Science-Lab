@@ -1,0 +1,246 @@
+PANDAS DATAFRAME PRACTICE SET – SOLUTIONS (Q1–Q30)
+===================================================
+
+Common imports:
+import pandas as pd
+import numpy as np
+
+SECTION A – EASY
+
+Q1. Create student_df with Name, Age and City for four students:
+data = {
+    'Name': ['Aman', 'Riya', 'Karan', 'Neha'],
+    'Age': [20, 21, 19, 22],
+    'City': ['Delhi', 'Mumbai', 'Pune', 'Jaipur']
+}
+student_df = pd.DataFrame(data)
+
+Q2. Display the complete DataFrame:
+print(student_df)
+
+Q3. Display column names:
+print(student_df.columns)
+
+Q4. Retrieve the Name column:
+print(student_df['Name'])
+
+Q5. Retrieve the City column using square brackets:
+print(student_df['City'])
+
+Q6. Create a DataFrame with only Name and City:
+name_city_df = student_df[['Name', 'City']]
+print(name_city_df)
+
+Q7. Create book_df from equal-length lists:
+book_data = {
+    'Book': ['Python Basics', 'Data Science', 'Java Guide'],
+    'Author': ['A. Sharma', 'R. Verma', 'K. Singh'],
+    'Price': [350, 500, 400]
+}
+book_df = pd.DataFrame(book_data)
+
+Q8. Add Publisher with the same value in every row:
+book_df['Publisher'] = 'ABC Publications'
+
+Q9. Create five rows and add np.arange(5):
+df = pd.DataFrame({'Item': ['A', 'B', 'C', 'D', 'E']})
+df['SerialNo'] = np.arange(5)
+print(df)
+
+Q10. Delete SerialNo:
+del df['SerialNo']
+# Alternative: df.drop(columns=['SerialNo'], inplace=True)
+
+Q11. Create movie_df:
+movie_data = {
+    'Movie': ['Movie A', 'Movie B', 'Movie C'],
+    'Year': [2020, 2022, 2024],
+    'Rating': [8.1, 7.5, 8.7]
+}
+movie_df = pd.DataFrame(movie_data)
+
+Q12. Select Movie and Rating, and request a new Director column:
+movie_new_df = pd.DataFrame(
+    movie_df,
+    columns=['Movie', 'Rating', 'Director']
+)
+# Director is filled with NaN because it is not in movie_df.
+
+Q13. Create a partially indexed Series:
+city_series = pd.Series(['Delhi', 'Mumbai'], index=[0, 3])
+
+Q14. Assign it to Branch in a four-row DataFrame:
+branch_df = pd.DataFrame(index=range(4))
+branch_df['Branch'] = city_series
+# Rows 0 and 3 get city names; rows 1 and 2 get NaN.
+
+Q15. Read copied spreadsheet/webpage table:
+copied_df = pd.read_clipboard()
+print(copied_df)
+# Copy a tabular range first, then run this in a suitable local/Jupyter environment.
+
+
+SECTION B – MODERATE
+
+Q16. Create employee_df and select Employee and Experience:
+employee_data = {
+    'Employee': ['Asha', 'Rahul', 'Meena', 'Vikas', 'Tina'],
+    'Department': ['HR', 'IT', 'Sales', 'IT', 'Finance'],
+    'Experience': [2, 5, 3, 7, 4]
+}
+employee_df = pd.DataFrame(employee_data)
+employee_subset = employee_df[['Employee', 'Experience']]
+print(employee_subset)
+
+Q17. Retrieve Department and display all column names:
+print(employee_df['Department'])
+print(employee_df.columns)
+
+Q18. Add Office with a common value:
+employee_df['Office'] = 'Head Office'
+print(employee_df)
+
+Q19. Replace Office with np.arange(5):
+employee_df['Office'] = np.arange(5)
+print(employee_df)
+
+Q20. Assign a partially indexed Series to Office:
+office_names = pd.Series(['Delhi', 'Mumbai', 'Pune'], index=[0, 2, 4])
+employee_df['Office'] = office_names
+print(employee_df)
+# Values align by index: rows 0, 2 and 4 get names; rows 1 and 3 get NaN.
+
+Q21. Delete Office:
+del employee_df['Office']
+print(employee_df)
+
+Q22. Create product_df and reorder columns:
+product_data = {
+    'Product': ['Pen', 'Notebook', 'Bag'],
+    'Category': ['Stationery', 'Stationery', 'Accessories'],
+    'Price': [10, 55, 700]
+}
+product_df = pd.DataFrame(product_data)
+reordered_df = product_df[['Price', 'Product', 'Category']]
+print(reordered_df)
+
+Q23. Request a column missing from source data:
+source = {'Name': ['Aman', 'Riya'], 'Age': [20, 21], 'City': ['Delhi', 'Pune']}
+new_df = pd.DataFrame(source, columns=['Name', 'Age', 'City', 'Marks'])
+print(new_df)
+# Marks contains NaN because it was not present in source.
+
+Q24. Retrieve a column whose name contains a space:
+marks_df = pd.DataFrame({'Name': ['Aman', 'Riya'], 'Total Marks': [85, 92]})
+print(marks_df['Total Marks'])
+# Use square brackets; dot notation is not suitable for a spaced column name.
+
+Q25. Read clipboard data, show columns and select any three:
+copied_df = pd.read_clipboard()
+print(copied_df.columns)
+selected_df = copied_df[['Column1', 'Column2', 'Column3']]
+# Replace these example names with actual column names from your copied table.
+
+
+SECTION C – HARD
+
+Q26. Create course_df and perform the requested operations:
+course_data = {
+    'Student': ['Aman', 'Riya', 'Karan', 'Neha', 'Isha'],
+    'Course': ['Python', 'Java', 'SQL', 'Python', 'Java'],
+    'Score': [85, 90, 78, 88, 92]
+}
+course_df = pd.DataFrame(course_data)
+print(course_df.columns)
+print(course_df['Student'])
+student_score_df = course_df[['Student', 'Score']]
+course_df['Batch'] = '2026'
+print(course_df)
+
+Q27. Add Code using np.arange(5), then replace it with a partially indexed Series:
+travel_df = pd.DataFrame({
+    'Destination': ['Delhi', 'Agra', 'Jaipur', 'Goa', 'Manali']
+})
+travel_df['Code'] = np.arange(5)
+print(travel_df)
+
+codes = pd.Series([101, 104], index=[1, 4])
+travel_df['Code'] = codes
+print(travel_df)
+# Only indexes 1 and 4 get values; other rows become NaN.
+
+Q28. Request missing House column, then fill it with one common value:
+school_data = {
+    'Student': ['Aman', 'Riya', 'Karan'],
+    'Class': [10, 10, 9],
+    'Section': ['A', 'B', 'A']
+}
+school_df = pd.DataFrame(school_data)
+school_new_df = pd.DataFrame(
+    school_df,
+    columns=['Student', 'Class', 'Section', 'House']
+)
+print(school_new_df)
+school_new_df['House'] = 'Red House'
+print(school_new_df)
+
+Q29. Add a partially indexed Series column, then delete it:
+inventory_data = {
+    'Item': ['Pen', 'Book', 'Bag', 'Pencil'],
+    'Quantity': [100, 50, 20, 80],
+    'Price': [10, 60, 700, 5]
+}
+inventory_df = pd.DataFrame(inventory_data)
+
+stock_series = pd.Series([15, 40], index=[1, 3])
+inventory_df['Available'] = stock_series
+print(inventory_df)
+
+del inventory_df['Available']
+print(inventory_df)
+
+Q30. Clipboard workflow (replace example column names with the copied table's real names):
+lab_df = pd.read_clipboard()
+print(lab_df)
+print(lab_df.columns)
+
+# Retrieve a single-word column:
+print(lab_df['Name'])
+
+# Retrieve a column containing a space:
+print(lab_df['Total Marks'])
+
+# Construct a smaller DataFrame from selected columns:
+small_df = lab_df[['Name', 'Total Marks', 'City']]
+
+# Add a new column to every row:
+lab_df['Status'] = 'Checked'
+
+# Delete the added column:
+del lab_df['Status']
+
+IMPORTANT REVISION
+==================
+1. Create DataFrame: pd.DataFrame(dictionary)
+2. Display DataFrame: print(df)
+3. Column names: df.columns
+4. Select one column: df['Name']
+5. Select multiple columns: df[['Name', 'City']]
+6. Add a column: df['NewColumn'] = value
+7. Add sequential values: df['SerialNo'] = np.arange(5)
+8. Delete a column: del df['ColumnName']
+9. Alternative deletion: df.drop(columns=['ColumnName'], inplace=True)
+10. Read copied table: pd.read_clipboard()
+11. Select/reorder columns: df[['Col3', 'Col1', 'Col2']]
+12. Missing requested column: NaN
+13. Partially indexed Series assignment aligns by index; unmatched rows become NaN.
+
+IMPORTANT CONCEPTS
+==================
+- A DataFrame is a two-dimensional labelled data structure with rows and columns.
+- A Series is one-dimensional; a DataFrame is two-dimensional.
+- Use one pair of square brackets for one column: df['Name'].
+- Use a list inside square brackets for multiple columns: df[['Name', 'City']].
+- A column name containing spaces must be selected with square brackets.
+- When assigning a Series to a DataFrame column, Pandas aligns values by index labels.
+- pd.read_clipboard() reads tabular data copied to the clipboard. It requires a supported local environment and clipboard access.

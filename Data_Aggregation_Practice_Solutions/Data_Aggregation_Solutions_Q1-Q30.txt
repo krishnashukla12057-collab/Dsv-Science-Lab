@@ -1,0 +1,272 @@
+DATA AGGREGATION – PRACTICE SHEET SOLUTIONS (Q1–Q30)
+======================================================
+
+Based on the uploaded Data Aggregation Practice Sheet.
+
+DATASET SETUP
+-------------
+The solutions assume your CSV has been loaded into a DataFrame named df.
+
+import pandas as pd
+import numpy as np
+
+df = pd.read_csv('your_file.csv')
+
+Expected column names from your DSV sales dataset:
+record_id, day, branch, product, units_sold, target_units, unit_price,
+unit_cost, discount_pct, delivery_minutes, customer_rating
+
+NOTE:
+- The worksheet says "date" in Q28, but your dataset column is named "day".
+  Therefore, the code below uses df['day']. If your actual dataset has a
+  column named 'date', replace 'day' with 'date'.
+- Column names are case-sensitive. Use the exact names in your CSV.
+
+SECTION A – EASY (Q1–Q15)
+-------------------------
+
+Q1. Total units sold by each branch:
+print(df.groupby('branch')['units_sold'].sum())
+
+Q2. Average units sold for each product:
+print(df.groupby('product')['units_sold'].mean())
+
+Q3. Maximum units sold in a single record for each branch:
+print(df.groupby('branch')['units_sold'].max())
+
+Q4. Minimum units sold in a single record for each product:
+print(df.groupby('product')['units_sold'].min())
+
+Q5. Average discount percentage offered by each branch:
+print(df.groupby('branch')['discount_pct'].mean())
+
+Q6. Total target units for each product:
+print(df.groupby('product')['target_units'].sum())
+
+Q7. Average delivery time for each branch:
+print(df.groupby('branch')['delivery_minutes'].mean())
+
+Q8. Highest customer rating for each product:
+print(df.groupby('product')['customer_rating'].max())
+
+Q9. Total units sold on each day:
+print(df.groupby('day')['units_sold'].sum())
+
+Q10. Count non-missing customer ratings for each branch:
+print(df.groupby('branch')['customer_rating'].count())
+
+Q11. Total units sold for each product in every branch:
+print(df.groupby(['branch', 'product'])['units_sold'].sum())
+
+Q12. Average units sold for each product in every branch:
+print(df.groupby(['branch', 'product'])['units_sold'].mean())
+
+Q13. Average discount percentage for each product in every branch:
+print(df.groupby(['branch', 'product'])['discount_pct'].mean())
+
+Q14. Maximum units sold for each product in every branch:
+print(df.groupby(['branch', 'product'])['units_sold'].max())
+
+Q15. Average customer rating for each product in every branch:
+print(df.groupby(['branch', 'product'])['customer_rating'].mean())
+
+
+SECTION B – MODERATE (Q16–Q25)
+------------------------------
+
+Q16. Total, average, minimum, maximum and standard deviation of units sold
+     for each branch using one agg():
+result = df.groupby('branch')['units_sold'].agg(
+    ['sum', 'mean', 'min', 'max', 'std']
+)
+print(result)
+
+Q17. Multiple aggregations for each product using one agg():
+result = df.groupby('product').agg(
+    total_units_sold=('units_sold', 'sum'),
+    average_discount=('discount_pct', 'mean'),
+    maximum_rating=('customer_rating', 'max'),
+    minimum_delivery_time=('delivery_minutes', 'min')
+)
+print(result)
+
+Q18. Compare number of records (size) and non-missing ratings (count):
+result = df.groupby('branch').agg(
+    total_records=('customer_rating', 'size'),
+    available_ratings=('customer_rating', 'count')
+)
+print(result)
+# size() counts all rows; count() excludes missing values in the selected column.
+
+Q19. User-defined function for range (max - min) of units sold per product:
+def sales_range(values):
+    return values.max() - values.min()
+
+result = df.groupby('product')['units_sold'].agg(sales_range)
+print(result)
+
+Q20. Group by branch and product; return a DataFrame with as_index=False:
+result = df.groupby(['branch', 'product'], as_index=False).agg(
+    total_units_sold=('units_sold', 'sum'),
+    total_target_units=('target_units', 'sum')
+)
+print(result)
+
+Q21. Iterate over branch groups; display branch name, records and total units:
+for branch_name, group in df.groupby('branch'):
+    print('Branch:', branch_name)
+    print('Sales records:')
+    print(group)
+    print('Total units sold:', group['units_sold'].sum())
+    print()
+
+Q22. 25th, 50th and 75th percentiles of units sold for each product:
+result = df.groupby('product')['units_sold'].quantile([0.25, 0.50, 0.75])
+print(result)
+# 0.25 = 25th percentile; 0.50 = median; 0.75 = 75th percentile.
+
+Q23. Create hierarchical index (branch, product), then aggregate by branch level:
+indexed_df = df.set_index(['branch', 'product'])
+result = indexed_df.groupby(level='branch')['units_sold'].sum()
+print(result)
+
+Q24. Pivot table: total units sold, branches as rows, products as columns,
+     with row and column totals:
+result = pd.pivot_table(
+    df,
+    values='units_sold',
+    index='branch',
+    columns='product',
+    aggfunc='sum',
+    fill_value=0,
+    margins=True,
+    margins_name='Total'
+)
+print(result)
+
+Q25. Pivot table with average discount and average customer rating:
+result = pd.pivot_table(
+    df,
+    values=['discount_pct', 'customer_rating'],
+    index='branch',
+    columns='product',
+    aggfunc='mean'
+)
+print(result)
+
+
+SECTION C – HARD (Q26–Q30)
+--------------------------
+
+Q26. Fill missing customer ratings with the average rating for the same
+     branch and product, using groupby() and transform(). Show before/after:
+print('Before replacement:')
+print(df[['branch', 'product', 'customer_rating']])
+
+group_average = df.groupby(['branch', 'product'])[
+    'customer_rating'
+].transform('mean')
+
+df['customer_rating'] = df['customer_rating'].fillna(group_average)
+
+print('After replacement:')
+print(df[['branch', 'product', 'customer_rating']])
+# If an entire branch-product group has no ratings, its mean is NaN and
+# missing ratings in that group remain missing.
+
+Q27. Weighted average discount for each branch using units_sold as weight:
+def weighted_discount(group):
+    total_units = group['units_sold'].sum()
+    if total_units == 0:
+        return np.nan
+    return (
+        group['units_sold'] * group['discount_pct']
+    ).sum() / total_units
+
+result = df.groupby('branch').apply(weighted_discount)
+print(result)
+# Formula: sum(units_sold * discount_pct) / sum(units_sold)
+
+Q28. Top three records by units_sold for every branch. Display branch,
+     product, date/day and units_sold:
+top_three = df.groupby('branch', group_keys=False).apply(
+    lambda group: group.nlargest(3, 'units_sold')
+)
+print(top_three[['branch', 'product', 'day', 'units_sold']])
+# The worksheet says date; this dataset uses the column name day.
+
+Q29. Percentage contribution of each record to its branch total:
+branch_total = df.groupby('branch')['units_sold'].transform('sum')
+
+df['sales_contribution_pct'] = (
+    df['units_sold'] / branch_total
+) * 100
+
+print(df[['branch', 'product', 'units_sold', 'sales_contribution_pct']])
+
+# Verify that contribution totals approximately 100% per branch:
+check = df.groupby('branch')['sales_contribution_pct'].sum()
+print(check)
+
+Q30. Divide records into four quartile-based sales categories and aggregate:
+df['sales_category'] = pd.qcut(
+    df['units_sold'],
+    q=4,
+    labels=[
+        'Low Sales',
+        'Below Average Sales',
+        'Above Average Sales',
+        'High Sales'
+    ]
+)
+
+result = df.groupby('sales_category', observed=False).agg(
+    total_units_sold=('units_sold', 'sum'),
+    average_discount=('discount_pct', 'mean'),
+    average_customer_rating=('customer_rating', 'mean'),
+    average_delivery_time=('delivery_minutes', 'mean'),
+    number_of_records=('units_sold', 'size')
+)
+print(result)
+
+# Note: qcut may fail if the data does not have enough distinct quantile
+# boundaries. In that case, use duplicates='drop' and adjust the labels
+# to match the number of resulting bins.
+
+
+QUICK REVISION – IMPORTANT PANDAS AGGREGATION COMMANDS
+------------------------------------------------------
+1. Group rows: df.groupby('branch')
+2. Sum: df.groupby('branch')['units_sold'].sum()
+3. Average: df.groupby('product')['units_sold'].mean()
+4. Maximum: df.groupby('branch')['units_sold'].max()
+5. Minimum: df.groupby('product')['units_sold'].min()
+6. Count non-missing values: df.groupby('branch')['customer_rating'].count()
+7. Count all rows: df.groupby('branch').size()
+8. Multiple aggregations: df.groupby('branch')['units_sold'].agg(['sum','mean','min','max'])
+9. Named aggregation: df.groupby('product').agg(total=('units_sold','sum'))
+10. Group by multiple columns: df.groupby(['branch','product'])
+11. Keep grouping columns as normal columns: groupby(..., as_index=False)
+12. Iterate over groups: for name, group in df.groupby('branch'):
+13. Percentiles: groupby(...).quantile([0.25, 0.50, 0.75])
+14. Hierarchical index: df.set_index(['branch','product'])
+15. Pivot table: pd.pivot_table(...)
+16. Fill missing values: fillna()
+17. Transform: groupby(...).transform('mean')
+18. Weighted average: sum(value * weight) / sum(weight)
+19. Top records: groupby(...).apply(lambda x: x.nlargest(3, column))
+20. Quartile categories: pd.qcut(..., q=4)
+
+IMPORTANT CONCEPTS
+------------------
+- groupby() divides data into groups based on one or more columns.
+- Aggregation reduces each group to summary value(s).
+- sum(), mean(), min(), max(), count() and std() are common aggregations.
+- size() counts all rows, including rows where a selected column is missing.
+- count() excludes missing values in the selected column.
+- agg() performs one or more aggregation operations.
+- transform() returns a result aligned to the original rows, useful for
+  creating group-based columns or filling missing values.
+- apply() applies a custom function to each group.
+- A pivot table summarizes values across row and column categories.
+- qcut() divides data into quantile-based bins.

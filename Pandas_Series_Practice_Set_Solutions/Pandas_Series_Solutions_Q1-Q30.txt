@@ -1,0 +1,201 @@
+PANDAS SERIES PRACTICE SET – SOLUTIONS (Q1–Q30)
+================================================
+
+Import used in the examples:
+import pandas as pd
+from pandas import Series
+
+SECTION A – EASY
+
+Q1. Create a Series named sales:
+sales = Series([120, 150, 180, 210])
+
+Q2. Display only stored values:
+marks = Series([72, 81, 69, 90])
+print(marks.values)
+
+Q3. Display the index:
+print(marks.index)
+
+Q4. Create temperatures with custom index:
+temp = Series([28, 31, 30, 29], index=['Mon', 'Tue', 'Wed', 'Thu'])
+
+Q5. Retrieve Jaipur population:
+population = Series([35, 42, 31], index=['Delhi', 'Mumbai', 'Jaipur'])
+print(population['Jaipur'])  # 31
+
+Q6. Display values greater than 50:
+score = Series([35, 68, 44, 79, 52])
+print(score[score > 50])
+
+Q7. Check whether Chemistry is an index label:
+subjects = Series([76, 83, 91], index=['Physics', 'Chemistry', 'Maths'])
+print('Chemistry' in subjects.index)  # True
+
+Q8. Convert a Series to a Python dictionary:
+s.to_dict()
+
+Q9. Convert dictionary into a Series:
+prices = {'Pen': 10, 'Notebook': 55, 'Bag': 700}
+price_series = Series(prices)
+
+Q10. Dictionary keys become the Series index; dictionary values become Series data.
+
+Q11. Label D receives NaN:
+data = {'A': 10, 'B': 20, 'C': 30}
+s = Series(data, index=['A', 'B', 'C', 'D'])
+# D is NaN
+
+Q12. Identify missing values:
+pd.isnull(s)
+
+Q13. Identify non-missing values:
+pd.notnull(s)
+
+Q14. Set the Series name:
+sales.name = 'Monthly Sales'
+
+Q15. Set the index name:
+sales.index.name = 'Month'
+
+
+SECTION B – MEDIUM
+
+Q16. Entries returned:
+s = Series([18, 45, 27, 61], index=['P', 'Q', 'R', 'S'])
+print(s[s > 30])
+# Q = 45, S = 61
+
+Q17. Membership tests:
+s = Series([500, 600, 700], index=['East', 'West', 'North'])
+print('West' in s)  # True
+print(500 in s)     # False
+# Membership checks index labels, not stored values.
+
+Q18. Ordered index; Chennai receives NaN:
+city_data = {'Delhi': 80, 'Pune': 65, 'Kochi': 70}
+s = Series(city_data, index=['Delhi', 'Kochi', 'Pune', 'Chennai'])
+# Chennai = NaN
+
+Q19. pd.isnull(s):
+s = Series({'W': 5, 'X': 10, 'Y': 15}, index=['W', 'X', 'Y', 'Z'])
+print(pd.isnull(s))
+# W False, X False, Y False, Z True
+
+Q20. pd.notnull(s):
+print(pd.notnull(s))
+# W True, X True, Y True, Z False
+
+Q21. Series addition aligns by labels:
+s1 = Series([10, 20, 30], index=['A', 'B', 'C'])
+s2 = Series([1, 2, 3], index=['C', 'A', 'B'])
+print(s1 + s2)
+# A = 12, B = 23, C = 31
+
+Q22. Missing labels produce NaN:
+s1 = Series({'A': 12, 'B': 18})
+s2 = Series({'B': 5, 'C': 9})
+print(s1 + s2)
+# A = NaN, B = 23, C = NaN
+
+Q23. Convert Series to dictionary and reconstruct:
+stock = Series([25, 40, 18], index=['Item1', 'Item2', 'Item3'])
+stock_dict = stock.to_dict()
+stock2 = Series(stock_dict)
+
+Q24. Create Series in requested order and filter:
+marks = {'Maths': 88, 'Science': 74, 'English': 69, 'History': 81}
+s = Series(marks, index=['History', 'English', 'Science', 'Maths'])
+print(s[s > 70])
+# History = 81, Science = 74, Maths = 88
+
+Q25. Set Series and index names:
+rev.name = 'Revenue'
+rev.index.name = 'Branch'
+
+
+SECTION C – HARD
+
+Q26. Add north and south:
+north = Series({'Jan': 40, 'Feb': 55, 'Mar': 60})
+south = Series({'Feb': 20, 'Mar': 25, 'Apr': 30})
+total = north + south
+print(total)
+# Apr NaN, Feb 75, Jan NaN, Mar 85
+# Pandas aligns by index labels.
+
+Q27. Missing value analysis:
+d = {'Red': 12, 'Blue': 18, 'Green': 24}
+labels = ['Green', 'Red', 'Yellow', 'Blue']
+result = Series(d, index=labels)
+print(result)
+print(pd.isnull(result))
+# Yellow contains NaN; isnull is True for Yellow.
+# Green, Red and Blue contain numeric values.
+
+Q28. Series -> dictionary -> Series:
+s = Series([90, 75, 82], index=['Ravi', 'Aman', 'Neha'])
+d = s.to_dict()
+s2 = Series(d)
+# s2 has index Ravi, Aman, Neha and values 90, 75, 82.
+# s and s2 represent the same labelled data.
+
+Q29. Complete program:
+import pandas as pd
+from pandas import Series
+
+sales = Series([300, 700, 450, 900],
+               index=['Pen', 'Bag', 'Book', 'Laptop'])
+
+print("Series:")
+print(sales)
+print("\\nValues:")
+print(sales.values)
+print("\\nIndex:")
+print(sales.index)
+print("\\nSelect Bag:")
+print(sales['Bag'])
+print("\\nSales above 500:")
+print(sales[sales > 500])
+print("\\nCheck Laptop:")
+print('Laptop' in sales.index)
+print("\\nDictionary:")
+print(sales.to_dict())
+
+Q30. Complete analysis:
+data = {'A': 15, 'B': 35, 'C': 25}
+s = Series(data, index=['C', 'A', 'D', 'B'])
+s.name = 'Observations'
+s.index.name = 'Category'
+
+# (a) Index order: C, A, D, B
+# (b) D contains NaN
+# (c) s[s > 20] returns C = 25 and B = 35
+# (d) pd.notnull(s): C True, A True, D False, B True
+# (e) Series name = Observations; index name = Category
+
+
+IMPORTANT REVISION
+==================
+1. Create Series: pd.Series([10, 20, 30])
+2. Values: s.values
+3. Index: s.index
+4. Select by label: s['A']
+5. Boolean filter: s[s > 50]
+6. Check label: 'A' in s.index
+7. Series to dictionary: s.to_dict()
+8. Dictionary to Series: pd.Series(d)
+9. Missing values: pd.isnull(s)
+10. Non-missing values: pd.notnull(s)
+11. Series name: s.name = 'Sales'
+12. Index name: s.index.name = 'Month'
+13. Add Series: s1 + s2
+
+IMPORTANT CONCEPTS
+==================
+- A Series is a one-dimensional labelled array.
+- Index labels identify Series elements.
+- NaN represents a missing value.
+- Boolean filtering selects values that satisfy a condition.
+- The `in` operator checks Series index labels.
+- Pandas aligns Series operations by index labels, not by position.
